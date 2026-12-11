@@ -1,0 +1,10 @@
+{
+    "ui_version": "1.0.0",
+    "files": [
+        "index.html",
+        "style.css",
+        "script.js",
+        "zentix/mainpage-zentixapp.html",
+        "auth.js"
+    ]
+}
