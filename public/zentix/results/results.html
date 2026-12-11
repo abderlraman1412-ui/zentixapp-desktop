@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>نتائج البحث - Zentix Search</title>
+    <link rel="stylesheet" href="result.css" />
+  </head>
+  <body>
+    <header class="top-bar" id="top-tabs-header">
+      <a href="#" id="home-logo-link" class="logo-link">Zentix <span>Search</span></a>
+
+      <form class="top-search-form" id="top-search-form">
+        <input type="text" id="top-search-input" placeholder="ابحث مرة أخرى..." autocomplete="off" />
+        <button type="submit">بحث</button>
+      </form>
+
+      <div class="viewer-top-controls" id="viewer-top-controls">
+        <button type="button" id="close-viewer-btn" class="top-tab-btn">← النتائج</button>
+        <button type="button" id="reload-viewer-btn" class="top-tab-btn">تحديث</button>
+        <a id="viewer-external-link" href="#" target="_blank" rel="noopener noreferrer" class="top-tab-btn">
+          متصفح خارجي
+        </a>
+      </div>
+    </header>
+
+    <main class="results-wrapper" id="results-wrapper">
+      <div class="stats-bar" id="stats-bar">جاري البحث بسرعة البرق...</div>
+      <div id="results-container"></div>
+    </main>
+
+    <!-- عارض الموقع يأخذ كامل المساحة تحت الهيدر العلوي -->
+    <section id="in-app-viewer" class="in-app-viewer" aria-label="عرض الموقع داخل التطبيق">
+      <iframe
+        id="in-app-frame"
+        class="viewer-frame"
+        src=""
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+      ></iframe>
+    </section>
+
+    <script src="result.js"></script>
+    <!-- كود الحماية -->
+    <script type="module" src="../auth.js"></script>
+  </body>
+</html>

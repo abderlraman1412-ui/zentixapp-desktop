@@ -5,6 +5,11 @@
         "style.css",
         "script.js",
         "zentix/mainpage-zentixapp.html",
+        "zentix/mainpage-zentixapp.js",
+        "zentix/mainpage-zentixapp.css",
+        "zentix/results/results.html",
+        "zentix/results/result.css",
+        "zentix/results/result.js",
         "auth.js"
     ]
 }

@@ -1,15 +1,85 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <h1>Hello</h1>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zentix Search</title>
+    <link rel="stylesheet" href="mainpage-zentixapp.css" />
+  </head>
+  <body>
+    <div class="browser">
+      <div class="tabs-head">
+        <!-- حاوية التبويبات وزر الإضافة -->
+        <div class="tabs-container">
+          <div class="tabs" id="tabs-list">
+            <!-- التبويب الافتراضي الأول -->
+            <div class="tab-open active">
+              <div class="rounded-l"><div class="mask-round"></div></div>
+              <span>New Tab</span>
+              <div class="close-tab">✕</div>
+              <div class="rounded-r"><div class="mask-round"></div></div>
+            </div>
+          </div>
+          <!-- زر إضافة تبويب جديد -->
+          <button class="add-tab-btn" id="add-tab">+</button>
+        </div>
 
+        <div class="window-opt">
+          <button>-</button>
+          <button>□</button>
+          <button class="window-close">✕</button>
+        </div>
+      </div>
 
+      <div class="head-browser">
+        <button id="back-btn" disabled>←</button>
+        <button id="forward-btn" disabled>→</button>
 
+        <input
+          type="text"
+          id="url-input"
+          placeholder="Search Zentix or type URL"
+        />
+
+        <button>⋮</button>
+        <button class="star">✰</button>
+      </div>
+    </div>
+
+    <!-- =================================================== -->
+    <!-- منطقة المحتوى السفلية (الشعار ومربع البحث والنتائج) -->
+    <!-- =================================================== -->
+    <main class="page-content" id="new-tab-page">
+      <div class="search-hero">
+        <div class="zentix-logo">
+          <!-- ضع شعارك في public/images/logo.png -->
+          <img src="../images/logo.png" alt="Zentix Logo" onerror="this.style.display='none'" />
+          <h1>Zentix <span>Search</span></h1>
+        </div>
+
+        <form class="main-search-box" id="main-search-form">
+          <input
+            type="text"
+            id="main-search-input"
+            placeholder="ابحث في Zentix أو اكتب سؤالك هنا..."
+            autocomplete="off"
+          />
+          <button type="submit">بحث</button>
+        </form>
+      </div>
+    </main>
+
+    <!-- منطقة عرض نتائج البحث (تظهر عند البحث) -->
+    <section class="results-container" id="results-page" style="display: none;">
+      <div class="results-header">
+        <button id="back-home-btn">← الرئيسية</button>
+        <span id="search-query-display"></span>
+      </div>
+      <div id="results-list"></div>
+    </section>
+
+    <!-- أعد تفعيل كود الحماية وتسجيل الخروج قبل النشر -->
     <script type="module" src="../auth.js"></script>
-</body>
+    <script src="mainpage-zentixapp.js"></script>
+  </body>
 </html>

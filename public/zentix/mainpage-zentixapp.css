@@ -1,0 +1,350 @@
+* {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background-color: #f3f4f6;
+}
+
+.browser {
+  width: 100%;
+  height: auto;
+  background: #353535;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* tabs-head */
+.tabs-head {
+  background-color: #353535;
+  height: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-left: 10px;
+  position: relative;
+  z-index: 2;
+}
+
+/* حاوية تجمع التبويبات مع زر الزائد */
+.tabs-container {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  max-width: 70%;
+}
+
+.tabs {
+  display: flex;
+  align-items: flex-end;
+}
+
+.tabs-head .tab-open {
+  width: 110px;
+  height: 30px;
+  border-radius: 7px 7px 0 0;
+  background-color: #353535;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  position: relative;
+  cursor: pointer;
+}
+
+/* التبويب النشط الحالي */
+.tabs-head .tab-open.active {
+  background-color: #515151;
+}
+
+.tabs-head .tab-open .close-tab {
+  color: #fff;
+  font-size: 9px;
+  padding: 1px 4px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.tabs-head .tab-open .close-tab:hover {
+  background-color: #5d5d5d;
+}
+
+/* إخفاء الحواف الدائرية التجميلية إلا في حالة التبويب النشط */
+.tabs-head .tab-open .rounded-l,
+.tabs-head .tab-open .rounded-r {
+  display: none;
+}
+
+.tabs-head .tab-open.active .rounded-l {
+  display: block;
+  position: absolute;
+  background-color: #515151;
+  width: 10px;
+  height: 10px;
+  bottom: 0;
+  right: -10px;
+  overflow: hidden;
+}
+
+.tabs-head .tab-open.active .rounded-l .mask-round {
+  width: 100%;
+  height: 100%;
+  background-color: #353535;
+  border-radius: 0 0 0 7px;
+}
+
+.tabs-head .tab-open.active .rounded-r {
+  display: block;
+  position: absolute;
+  background-color: #515151;
+  width: 10px;
+  height: 10px;
+  bottom: 0;
+  left: -10px;
+  overflow: hidden;
+}
+
+.tabs-head .tab-open.active .rounded-r .mask-round {
+  width: 100%;
+  height: 100%;
+  background-color: #353535;
+  border-radius: 0 0 7px 0;
+}
+
+.tabs-head .tab-open span {
+  color: #fff;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* تصميم زر علامة التبويب الجديدة */
+.add-tab-btn {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 16px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 3px;
+}
+
+.add-tab-btn:hover {
+  background-color: #515151;
+}
+
+.tabs-head .window-opt {
+  display: flex;
+}
+
+.tabs-head .window-opt button {
+  height: 30px;
+  width: 30px;
+  border: none;
+  background-color: transparent;
+  transition: 0.1s ease-out;
+  color: #fff;
+  cursor: pointer;
+}
+
+.tabs-head .window-opt button:hover {
+  background-color: #515151c8;
+}
+
+.tabs-head .window-opt .window-close:hover {
+  background-color: rgb(255, 52, 52);
+}
+
+/* head-browser */
+.head-browser {
+  position: relative;
+  width: 100%;
+  height: 40px;
+  background-color: #515151;
+  padding: 7px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  z-index: 1;
+}
+
+.head-browser input {
+  background-color: #3b3b3b;
+  border: 2px solid transparent;
+  height: 100%;
+  border-radius: 20px;
+  outline: none;
+  color: #fff;
+  padding: 0 35px 0 15px;
+  flex: 1;
+  transition: 0.2s ease-in-out;
+}
+
+.head-browser input:hover {
+  background-color: #5d5d5d;
+}
+
+.head-browser input:focus {
+  border-color: rgb(173, 214, 255);
+  background-color: #3b3b3b;
+  transition: none;
+}
+
+.head-browser input::placeholder {
+  color: #cccccc;
+}
+
+.head-browser button {
+  width: 27px;
+  height: 25px;
+  border: none;
+  background-color: transparent;
+  color: #fff;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: 0.2s ease-in-out;
+}
+
+.head-browser button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.head-browser button:hover:not(:disabled) {
+  background-color: #5d5d5d;
+}
+.tabs-head .window-opt {
+  display: none;
+}
+
+
+.head-browser .star {
+  color: #fff;
+  position: absolute;
+  right: 45px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 15px;
+  opacity: 0.7;
+  height: 18px;
+  width: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 3px;
+}
+
+/* المساحة السفلية تحت شريط المتصفح */
+.page-content {
+  width: 100%;
+  height: calc(100vh - 80px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #f3f4f6;
+}
+
+.search-hero {
+  text-align: center;
+  width: 100%;
+  max-width: 600px;
+  padding: 20px;
+  margin-top: -50px;
+}
+
+.zentix-logo img {
+  width: 85px;
+  height: 85px;
+  border-radius: 18px;
+  margin-bottom: 10px;
+}
+
+.zentix-logo h1 {
+  font-size: 40px;
+  color: #1f2937;
+  margin-bottom: 24px;
+}
+
+.zentix-logo h1 span {
+  color: #a93226;
+}
+
+.main-search-box {
+  display: flex;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 30px;
+  padding: 6px 8px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.main-search-box:focus-within {
+  border-color: #a93226;
+}
+
+.main-search-box input {
+  flex: 1;
+  border: none;
+  outline: none;
+  padding: 12px 16px;
+  font-size: 16px;
+  direction: rtl;
+}
+
+.main-search-box button {
+  background-color: #a93226;
+  color: #ffffff;
+  border: none;
+  border-radius: 25px;
+  padding: 10px 26px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.main-search-box button:hover {
+  background-color: #7b241c;
+}
+
+/* منطقة عرض نتائج البحث */
+.results-container {
+  width: 100%;
+  height: calc(100vh - 80px);
+  padding: 25px 10%;
+  background: #ffffff;
+  overflow-y: auto;
+  direction: rtl;
+}
+
+.results-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 20px;
+}
+
+#back-home-btn {
+  background: #e5e7eb;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}

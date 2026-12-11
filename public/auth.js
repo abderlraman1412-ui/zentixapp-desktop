@@ -10,38 +10,60 @@ const firebaseConfig = {
   appId: "1:27651249477:web:3918c2144661c128ab1a2c",
   measurementId: "G-9E5KXXCKG3"
 };
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
-// حماية الصفحة: طرد المستخدم إذا لم يكن مسجلاً دخول
+// عدّل المسار حسب مكان الصفحة الحالية بالنسبة لـ index.html
+const LOGIN_PAGE_URL = "../index.html";
+let isRedirecting = false;
+
+function redirectToLogin() {
+  if (isRedirecting) return;
+  isRedirecting = true;
+  window.location.replace(LOGIN_PAGE_URL);
+}
+
+// إخفاء المحتوى مؤقتاً حتى يتم التحقق من حالة تسجيل الدخول
+if (document.body) {
+  document.body.style.visibility = "hidden";
+}
+
 onAuthStateChanged(auth, (user) => {
   if (!user) {
-    window.location.replace("../index.html");
+    redirectToLogin();
+    return;
+  }
+  if (document.body) {
+    document.body.style.visibility = "visible";
   }
 });
 
 // تفعيل زر تسجيل الخروج
-const logoutBtn = document.getElementById('logout-btn');
+const logoutBtn = document.getElementById("logout-btn");
 if (logoutBtn) {
-  logoutBtn.addEventListener('click', async () => {
+  logoutBtn.addEventListener("click", async () => {
+    logoutBtn.disabled = true;
     try {
       await signOut(auth);
-      window.location.replace("../index.html"); // العودة مجلد للخلف للوصول لصفحة تسجيل الدخول الرئيسية
+      redirectToLogin();
     } catch (error) {
+      logoutBtn.disabled = false;
       alert("حدث خطأ أثناء تسجيل الخروج: " + error.message);
     }
   });
 }
 
 // تعطيل قائمة كليك يمين
-document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener("contextmenu", (e) => e.preventDefault());
 
-// تعطيل اختصارات F12 و Ctrl+Shift+I و Ctrl+U
-document.addEventListener('keydown', e => {
+// تعطيل اختصارات F12 و Ctrl+Shift+I/J و Ctrl+U
+document.addEventListener("keydown", (e) => {
+  const key = e.key.toLowerCase();
   if (
-    e.key === 'F12' ||
-    (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J')) ||
-    (e.ctrlKey && e.key === 'u')
+    e.key === "F12" ||
+    (e.ctrlKey && e.shiftKey && (key === "i" || key === "j")) ||
+    (e.ctrlKey && !e.shiftKey && !e.altKey && key === "u")
   ) {
     e.preventDefault();
   }
