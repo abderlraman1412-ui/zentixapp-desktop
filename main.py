@@ -10,18 +10,35 @@ import webview
 
 
 def resource_path(relative_path):
+    candidates = []
     if getattr(sys, 'frozen', False):
-        return os.path.join(os.path.dirname(sys.executable), relative_path)
-    return os.path.join(os.path.abspath("."), relative_path)
+        exe_dir = os.path.dirname(sys.executable)
+        candidates.append(os.path.join(exe_dir, relative_path))
+        candidates.append(os.path.join(exe_dir, "_internal", relative_path))
+        meipass = getattr(sys, "_MEIPASS", None)
+        if meipass:
+            candidates.append(os.path.join(meipass, relative_path))
+    else:
+        candidates.append(os.path.join(os.path.abspath("."), relative_path))
+
+    for path in candidates:
+        if os.path.exists(path):
+            return path
+    return candidates[0]
 
 
-APP_DATA_DIR = os.path.join(os.getenv('LOCALAPPDATA'), 'ZentixApp')
+APP_DATA_DIR = os.path.join(os.getenv('LOCALAPPDATA') or os.path.expanduser('~'), 'ZentixApp')
 LOCAL_VER_FILE = os.path.join(APP_DATA_DIR, 'version.json')
+os.makedirs(APP_DATA_DIR, exist_ok=True)
 
 if getattr(sys, 'frozen', False):
     EXTERNAL_PUBLIC = os.path.join(APP_DATA_DIR, 'public')
     if not os.path.exists(EXTERNAL_PUBLIC):
-        shutil.copytree(resource_path('public'), EXTERNAL_PUBLIC)
+        src_public = resource_path('public')
+        if os.path.exists(src_public):
+            shutil.copytree(src_public, EXTERNAL_PUBLIC)
+        else:
+            os.makedirs(EXTERNAL_PUBLIC, exist_ok=True)
 else:
     EXTERNAL_PUBLIC = resource_path('public')
 
@@ -40,15 +57,15 @@ def update_from_github():
             with open(LOCAL_VER_FILE, "r", encoding="utf-8") as f:
                 local_ver = json.load(f).get("ui_version", "0.0.0")
 
-        if remote_data["ui_version"] != local_ver:
-            for file_path in remote_data["files"]:
+        if remote_data.get("ui_version") != local_ver:
+            for file_path in remote_data.get("files", []):
                 file_url = f"{GITHUB_RAW}/public/{file_path}?t={int(time.time())}"
                 dest = os.path.join(EXTERNAL_PUBLIC, file_path)
                 os.makedirs(os.path.dirname(dest), exist_ok=True)
                 urllib.request.urlretrieve(file_url, dest)
 
             with open(LOCAL_VER_FILE, "w", encoding="utf-8") as f:
-                json.dump(remote_data, f)
+                json.dump(remote_data, f, ensure_ascii=False, indent=2)
     except Exception:
         pass
 
@@ -73,20 +90,27 @@ class DesktopApi:
 
 desktop_api = DesktopApi()
 
+node_exe = resource_path("node.exe")
+server_js = resource_path("server.js")
+search_exe = resource_path("search.exe")
+app_ico = resource_path("img/app.ico")
+
 secret_token = str(uuid.uuid4())
 env = os.environ.copy()
 env["PUBLIC_DIR"] = EXTERNAL_PUBLIC
 env["APP_SECRET"] = secret_token
+env["SEARCH_EXE_PATH"] = search_exe
 
 startupinfo = subprocess.STARTUPINFO()
 startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
 
 server = subprocess.Popen(
-    [resource_path("node.exe"), resource_path("server.js")],
+    [node_exe, server_js],
+    cwd=os.path.dirname(server_js),
     env=env,
     startupinfo=startupinfo
 )
-time.sleep(1)
+time.sleep(1.2)
 
 webview.create_window(
     title="Zentix Search",
@@ -95,6 +119,9 @@ webview.create_window(
     js_api=desktop_api
 )
 
-webview.start(icon=resource_path("img/app.ico"), private_mode=False)
+webview.start(icon=app_ico if os.path.exists(app_ico) else None, private_mode=False)
 
-server.terminate()
+try:
+    server.terminate()
+except Exception:
+    pass
