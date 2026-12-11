@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import time
 import urllib.request
+import uuid
 import webview
 
 def resource_path(relative_path):
@@ -21,12 +22,11 @@ LOCAL_VER_FILE = os.path.join(APP_DATA_DIR, 'version.json')
 if not os.path.exists(EXTERNAL_PUBLIC):
     shutil.copytree(resource_path('public'), EXTERNAL_PUBLIC)
 
-# ضع رابط مستودعك الحقيقي هنا
-GITHUB_RAW = "https://raw.githubusercontent.com/abderlraman1412-ui/zentixapp-desktop/refs/heads/main/version.json"
+# الرابط الصحيح للمستودع
+GITHUB_RAW = "https://raw.githubusercontent.com/abderlraman1412-ui/zentixapp-desktop/refs/heads/main"
 
 def update_from_github():
     try:
-        # إضافة رقم عشوائي لمنع الكاش (Cache) من إرجاع النسخة القديمة
         url = f"{GITHUB_RAW}/version.json?t={int(time.time())}"
         req = urllib.request.urlopen(url, timeout=4)
         remote_data = json.loads(req.read().decode('utf-8'))
@@ -51,9 +51,11 @@ def update_from_github():
 # تشغيل فحص التحديثات قبل فتح السيرفر
 update_from_github()
 
-# 2. تمرير مسار المجلد الخارجي لسيرفر Node.js
+# 2. توليد المفتاح السري وتمريره مع مسار المجلد للسيرفر
+secret_token = str(uuid.uuid4())
 env = os.environ.copy()
 env["PUBLIC_DIR"] = EXTERNAL_PUBLIC
+env["APP_SECRET"] = secret_token
 
 startupinfo = subprocess.STARTUPINFO()
 startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
@@ -65,11 +67,13 @@ server = subprocess.Popen(
 )
 time.sleep(1)
 
+# 3. فتح نافذة البرنامج بالرابط المحمي بالمفتاح السري
 webview.create_window(
     title="Zentix Search",
-    url="http://localhost:3000",
+    url=f"http://127.0.0.1:3000/?token={secret_token}",
     maximized=True
 )
+
 webview.start(icon=resource_path("img/app.ico"), private_mode=False)
 
 server.terminate()
