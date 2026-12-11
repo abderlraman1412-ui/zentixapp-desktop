@@ -22,7 +22,7 @@ if not os.path.exists(EXTERNAL_PUBLIC):
     shutil.copytree(resource_path('public'), EXTERNAL_PUBLIC)
 
 # ضع رابط مستودعك الحقيقي هنا
-GITHUB_RAW = "https://github.com/abderlraman1412-ui/zentixapp-desktop.git"
+GITHUB_RAW = "https://raw.githubusercontent.com/abderlraman1412-ui/zentixapp-desktop/refs/heads/main/version.json"
 
 def update_from_github():
     try:
