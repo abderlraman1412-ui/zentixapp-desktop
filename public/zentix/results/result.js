@@ -34,8 +34,28 @@ const statsBar = document.getElementById("stats-bar");
   "عريانه",
   "اكساس",
   "ملط",
-
+  "قلة ادب",
+  "قليل الادب",
+  "قليل ادب",
+  "قليلة ادب",
+  "قليلة الادب",
+  "فيديو مش محترم",
+  "فيديوهات مش محترمة",
 ];
+
+// 2. دالة تنظيف النص وتوحيد الحروف
+function normalizeText(text) {
+  return text
+    .toLowerCase()
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/4/g, "a")
+    .replace(/3/g, "e")
+    .replace(/0/g, "o")
+    .replace(/1/g, "i")
+    .replace(/[\u064B-\u065F\s\.\-\_ـ]+/g, "");
+}
 // 2. دالة تنظيف النص وتوحيد الحروف
 function normalizeText(text) {
   return text
