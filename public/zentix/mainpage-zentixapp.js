@@ -40,6 +40,12 @@ document.addEventListener('DOMContentLoaded', function () {
   "خالعة",
   "قالعة",
   "العه",
+  "سكس",
+  "مزه",
+  "مزز",
+  "عريانه",
+  "اكساس",
+  "ملط",
 
 ];
 
