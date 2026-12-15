@@ -37,6 +37,9 @@ document.addEventListener('DOMContentLoaded', function () {
   "طيزك",
   "دب العشرة",
   "Anal",
+  "خالعة",
+  "قالعة",
+  "العه",
 
 ];
 
