@@ -1,6 +1,8 @@
 package main
 
 import (
+	_ "embed"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -12,6 +14,75 @@ import (
 	"sync"
 	"time"
 )
+
+// دمج ملف الحماية المشفر داخل البرنامج تلقائياً
+//go:embed filter.b64
+var encodedFilter string
+
+var (
+	blockedWords []string
+	cleanRegex   = regexp.MustCompile(`[\p{Mn}\s\.\-_ـ]+`)
+	tagRegex     = regexp.MustCompile(`<[^>]*>`)
+	spaceRegex   = regexp.MustCompile(`\s+`)
+)
+
+func init() {
+	// 1. قائمتك الخاصة في السيرفر (أضف أي كلمة تريد منعها هنا)
+	customBlockedWords := []string{
+		"كلمة1",
+		"كلمة2",
+	}
+
+	for _, word := range customBlockedWords {
+		cleaned := normalizeSafetyText(word)
+		if len(cleaned) > 0 {
+			blockedWords = append(blockedWords, cleaned)
+		}
+	}
+
+	// 2. قراءة القائمة المشفرة ودمجها تلقائياً
+	decodedBytes, err := base64.StdEncoding.DecodeString(strings.TrimSpace(encodedFilter))
+	if err != nil {
+		return
+	}
+
+	lines := strings.Split(string(decodedBytes), "\n")
+	for _, line := range lines {
+		cleaned := normalizeSafetyText(line)
+		if len(cleaned) > 0 {
+			blockedWords = append(blockedWords, cleaned)
+		}
+	}
+}
+
+
+func normalizeSafetyText(text string) string {
+	text = strings.ToLower(text)
+	replacer := strings.NewReplacer(
+		"أ", "ا", "إ", "ا", "آ", "ا",
+		"ة", "ه",
+		"ى", "ي",
+		"4", "a",
+		"3", "e",
+		"0", "o",
+		"1", "i",
+	)
+	text = replacer.Replace(text)
+	return cleanRegex.ReplaceAllString(text, "")
+}
+
+func isSearchSafe(query string) bool {
+	cleanQuery := normalizeSafetyText(query)
+	if cleanQuery == "" {
+		return true
+	}
+	for _, word := range blockedWords {
+		if strings.Contains(cleanQuery, word) {
+			return false
+		}
+	}
+	return true
+}
 
 type ResultItem struct {
 	Title   string `json:"title"`
@@ -30,16 +101,11 @@ const (
 	maxPerSource  = 5
 )
 
-var (
-	tagRegex   = regexp.MustCompile(`<[^>]*>`)
-	spaceRegex = regexp.MustCompile(`\s+`)
-)
-
 func cleanHTML(s string) string {
 	s = tagRegex.ReplaceAllString(s, " ")
 	s = strings.NewReplacer(
 		"&quot;", `"`,
-		"&#39;", "'",
+		"'", "'",
 		"&apos;", "'",
 		"&amp;", "&",
 		"&lt;", "<",
@@ -128,7 +194,6 @@ func searchWikipedia(client *http.Client, lang, query string) []ResultItem {
 	}
 	defer resp.Body.Close()
 
-	// تجاهل أي حظر أو تقييد مؤقت بهدوء دون إيقاف باقي المصادر
 	if resp.StatusCode != http.StatusOK {
 		return nil
 	}
@@ -165,6 +230,7 @@ func searchWikipedia(client *http.Client, lang, query string) []ResultItem {
 func searchDuckDuckGoHTML(client *http.Client, query string) []ResultItem {
 	form := url.Values{}
 	form.Set("q", query)
+	form.Set("kp", "1") // تفعيل البحث الآمن الصارم في DuckDuckGo
 
 	req, err := http.NewRequest(
 		http.MethodPost,
@@ -252,6 +318,12 @@ func main() {
 		return
 	}
 
+	// فحص الأمان أولاً قبل قراءة الكاش أو الاتصال بالإنترنت
+	if !isSearchSafe(query) {
+		fmt.Println("[]")
+		return
+	}
+
 	cacheKey := normalizeKey(query)
 	if cached, ok := readFromCache(cacheKey); ok {
 		if outJSON, err := json.Marshal(cached); err == nil {
@@ -289,6 +361,11 @@ func main() {
 
 	addUnique := func(list []ResultItem) {
 		for _, item := range list {
+			// فحص أمان كل نتيجة عائدة قبل إضافتها
+			if !isSearchSafe(item.Title) || !isSearchSafe(item.Snippet) {
+				continue
+			}
+
 			normLink := cleanURLForDedupe(item.Link)
 			if normLink == "" || seen[normLink] {
 				continue

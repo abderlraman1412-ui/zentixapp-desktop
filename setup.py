@@ -6,14 +6,15 @@ include_files = [
     ("node_modules", "node_modules"),
     ("img", "img"),
     ("server.js", "server.js"),
+    ("search.exe", "search.exe"),
     ("node.exe", "node.exe"),
-    ("version.json", "version.json")
+    ("version.json", "version.json"),
 ]
 
 build_exe_options = {
-    "packages": ["os", "sys", "json", "shutil", "subprocess", "time", "urllib", "uuid", "webview"],
+    "packages": ["webview", "urllib.request"],
     "include_files": include_files,
-    "excludes": ["tkinter", "unittest", "pygame"]
+    "excludes": ["tkinter", "unittest", "pygame"],
 }
 
 bdist_msi_options = {
@@ -38,7 +39,7 @@ setup(
             target_name="ZentixApp.exe",
             icon="img/app.ico",
             shortcut_name="Zentix Search",
-            shortcut_dir="DesktopFolder"
+            shortcut_dir="DesktopFolder",
         )
-    ]
+    ],
 )

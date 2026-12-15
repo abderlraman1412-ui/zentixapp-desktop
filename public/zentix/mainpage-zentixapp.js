@@ -10,13 +10,73 @@ document.addEventListener('DOMContentLoaded', function () {
   const newTabPage = document.getElementById('new-tab-page');
 
   window.addEventListener('message', function (event) {
-  if (!event.data || event.data.type !== 'ZENTIX_GO_HOME') return;
-  const activeTab = tabsList.querySelector('.tab-open.active');
-  if (activeTab) {
-    navigateToUrl(activeTab, '');
-  }
-});
+    if (!event.data || event.data.type !== 'ZENTIX_GO_HOME') return;
+    const activeTab = tabsList.querySelector('.tab-open.active');
+    if (activeTab) {
+      navigateToUrl(activeTab, '');
+    }
+  });
 
+  // 1. دالة تنظيف النص وتوحيد الحروف لمنع التحايل
+  const customBlockedWords = [
+  "اباحة",
+  "اباحية",
+  "بلوجوب",
+  "احا",
+  "نخرة",
+  "احيه",
+  "نيك",
+  "تحشيش",
+  "حشيش",
+  "قتل",
+  "مخدرات",
+  "انتحار",
+  "منيكة",
+  "متناك",
+  "بتاعي",
+  "طيزك",
+  "دب العشرة",
+  "Anal",
+
+];
+
+// 2. دالة تنظيف النص وتوحيد الحروف
+function normalizeText(text) {
+  return text
+    .toLowerCase()
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/4/g, "a")
+    .replace(/3/g, "e")
+    .replace(/0/g, "o")
+    .replace(/1/g, "i")
+    .replace(/[\u064B-\u065F\s\.\-\_ـ]+/g, "");
+}
+
+// 3. دمج القائمة المشفرة مع قائمتك الخاصة في الذاكرة
+let blockedWords = customBlockedWords
+  .map((w) => normalizeText(w))
+  .filter((w) => w.length > 0);
+
+if (typeof ENCODED_FILTER !== "undefined") {
+  const rawList = new TextDecoder().decode(
+    Uint8Array.from(atob(ENCODED_FILTER), (c) => c.charCodeAt(0))
+  );
+  const decodedList = rawList
+    .split("\n")
+    .map((w) => normalizeText(w))
+    .filter((w) => w.length > 0);
+
+  blockedWords = blockedWords.concat(decodedList);
+}
+
+  // 3. دالة الفحص
+  function isSearchSafe(query) {
+    const cleanQuery = normalizeText(query);
+    if (!cleanQuery) return true;
+    return !blockedWords.some((word) => cleanQuery.includes(word));
+  }
 
   if (!tabsList || !urlInput || !backBtn || !forwardBtn) return;
 
@@ -62,6 +122,12 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function navigateToUrl(tabElement, query, isNavigating = false) {
+    // التحقق من أمان البحث قبل التنقل أو فتح صفحة النتائج
+    if (query !== '' && !isSearchSafe(query)) {
+      alert('عذراً، هذا النوع من البحث غير مسموح به.');
+      return;
+    }
+
     const tabId = tabElement.dataset.tabId;
     if (!tabHistories[tabId]) {
       tabHistories[tabId] = { urls: [], currentIndex: -1 };
@@ -152,6 +218,38 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
+  (() => {
+    const launcherBtn = document.getElementById('launcherBtn');
+    const appsMenu = document.getElementById('appsMenu');
+
+    if (!launcherBtn || !appsMenu) return;
+
+    function closeAppsMenu() {
+      appsMenu.classList.remove('show');
+      launcherBtn.classList.remove('active');
+      launcherBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    launcherBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = appsMenu.classList.toggle('show');
+      launcherBtn.classList.toggle('active', isOpen);
+      launcherBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    appsMenu.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+
+    document.addEventListener('click', closeAppsMenu);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAppsMenu();
+      }
+    });
+  })();
+
   const firstTab = tabsList.querySelector('.tab-open');
   if (firstTab) {
     attachTabEvents(firstTab);
@@ -172,6 +270,10 @@ document.addEventListener('DOMContentLoaded', function () {
       e.preventDefault();
       const query = mainSearchInput.value.trim();
       if (query !== '') {
+        if (!isSearchSafe(query)) {
+          alert('عذراً، هذا النوع من البحث غير مسموح به.');
+          return;
+        }
         const activeTab = tabsList.querySelector('.tab-open.active');
         if (activeTab) navigateToUrl(activeTab, query);
       }
@@ -181,8 +283,13 @@ document.addEventListener('DOMContentLoaded', function () {
   urlInput.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && urlInput.value.trim() !== '') {
       e.preventDefault();
+      const query = urlInput.value.trim();
+      if (!isSearchSafe(query)) {
+        alert('عذراً، هذا النوع من البحث غير مسموح به.');
+        return;
+      }
       const activeTab = tabsList.querySelector('.tab-open.active');
-      if (activeTab) navigateToUrl(activeTab, urlInput.value.trim());
+      if (activeTab) navigateToUrl(activeTab, query);
     }
   });
 
